@@ -5,7 +5,7 @@ from datetime import date
 LOGIN = "aliyahusnaf"
 QUERY = """{user(login:"%s"){
   contributionsCollection{contributionCalendar{totalContributions} totalCommitContributions totalPullRequestContributions}
-  repositories(ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false,first:100){totalCount nodes{primaryLanguage{name}}}}}""" % LOGIN
+  repositories(ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false,first:100){totalCount nodes{name primaryLanguage{name}}}}}""" % LOGIN
 
 req = urllib.request.Request("https://api.github.com/graphql", json.dumps({"query": QUERY}).encode(),
                              {"Authorization": "bearer " + os.environ["GH_TOKEN"]})
@@ -16,7 +16,7 @@ figures = [(c["contributionCalendar"]["totalContributions"], "Contributions, las
            (c["totalCommitContributions"], "Commits, last year"),
            (c["totalPullRequestContributions"], "Pull requests, last year"),
            (repos["totalCount"], "Public repositories")]
-langs = Counter(n["primaryLanguage"]["name"] for n in repos["nodes"] if n["primaryLanguage"]).most_common()
+langs = Counter(n["primaryLanguage"]["name"] for n in repos["nodes"] if n["primaryLanguage"] and n["name"] != LOGIN).most_common()
 top = langs[:5] + ([("Other", sum(n for _, n in langs[5:]))] if len(langs) > 5 else [])
 total = sum(n for _, n in top)
 
