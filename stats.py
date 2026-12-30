@@ -32,13 +32,13 @@ for mode, (ink, muted, ramp) in THEMES.items():
         out += [f'<text x="{x}" y="44" font-size="32" font-weight="600" fill="{ink}">{value:,}</text>',
                 f'<text x="{x}" y="70" font-size="14" fill="{muted}">{label}</text>']
     out.append(f'<text x="0" y="{BAR_Y - 16}" font-size="14" fill="{muted}">Main language of each public repository</text>')
-    x, lx = 0.0, 0
+    x = 0.0
     for i, (name, n) in enumerate(top):
         w = n / total * W
         out.append(f'<rect x="{x:.1f}" y="{BAR_Y}" width="{max(w - 3, 2):.1f}" height="10" rx="2" fill="{ramp[i]}"/>')
-        label = f"{name} {n}"
+        label, lx = f"{name} {n}", i * W // 6
         out += [f'<circle cx="{lx + 5}" cy="{BAR_Y + 43}" r="5" fill="{ramp[i]}"/>',
                 f'<text x="{lx + 16}" y="{BAR_Y + 48}" font-size="14" fill="{ink}">{label}</text>']
-        x, lx = x + w, lx + 28 + len(label) * 8
+        x += w
     out += [f'<text x="0" y="214" font-size="12" fill="{muted}">Updated {date.today():%d %b %Y}</text>', "</svg>"]
     open(f"stats-{mode}.svg", "w").write("\n".join(out))
